@@ -1,0 +1,911 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Veloce | Video Transcoder</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --bg: #080b14;
+            --surface: #101625;
+            --surface-light: #151e30;
+            --border: rgba(148, 163, 184, 0.14);
+            --text: #f1f5f9;
+            --muted: #8995aa;
+            --purple: #9471ff;
+            --blue: #4c9dff;
+            --green: #42d6a4;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'DM Sans', sans-serif;
+            background:
+                radial-gradient(ellipse at 15% 10%, rgba(105, 73, 220, 0.16), transparent 35%),
+                radial-gradient(ellipse at 85% 75%, rgba(35, 112, 220, 0.12), transparent 35%),
+                var(--bg);
+            color: var(--text);
+            padding: 30px 20px 60px;
+            overflow-x: hidden;
+        }
+
+        /* Background decoration */
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.15;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+            background-size: 45px 45px;
+            mask-image: linear-gradient(to bottom, black, transparent);
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Navbar */
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 75px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #9670ff, #477fff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 25px rgba(119, 99, 255, 0.3);
+        }
+
+        .brand-icon svg {
+            width: 23px;
+            height: 23px;
+        }
+
+        .brand-name {
+            font-family: 'Outfit', sans-serif;
+            font-size: 23px;
+            font-weight: 700;
+            letter-spacing: -0.7px;
+        }
+
+        .brand-name span {
+            color: var(--purple);
+        }
+
+        .nav-tag {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 15px;
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            color: #b4bfd1;
+            font-size: 12px;
+            background: rgba(255,255,255,0.025);
+        }
+
+        .online-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--green);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--green);
+        }
+
+        /* Hero */
+
+        .hero {
+            text-align: center;
+            max-width: 680px;
+            margin: 0 auto 43px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #b8a5ff;
+            background: rgba(145, 108, 255, 0.10);
+            border: 1px solid rgba(145, 108, 255, 0.22);
+            border-radius: 30px;
+            padding: 8px 14px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(38px, 6vw, 62px);
+            line-height: 1.1;
+            letter-spacing: -2.8px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(100deg, #a68aff, #5baaff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        /* Main dashboard */
+
+        .container {
+            max-width: 760px;
+            margin: auto;
+            padding: 34px;
+            border: 1px solid var(--border);
+            border-radius: 23px;
+            background: linear-gradient(
+                145deg,
+                rgba(21, 30, 48, 0.96),
+                rgba(12, 18, 31, 0.98)
+            );
+            box-shadow:
+                0 30px 90px rgba(0,0,0,0.4),
+                inset 0 1px 0 rgba(255,255,255,0.035);
+            backdrop-filter: blur(20px);
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+        }
+
+        .section-heading h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .step {
+            font-size: 11px;
+            color: #a995ff;
+            background: rgba(145, 108, 255, 0.1);
+            padding: 7px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(145, 108, 255, 0.2);
+        }
+
+        /* Upload field */
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #dce4f1;
+            margin-bottom: 12px;
+        }
+
+        .upload-area {
+            position: relative;
+            padding: 35px 20px;
+            text-align: center;
+            background: rgba(105, 115, 150, 0.045);
+            border: 1.5px dashed rgba(151, 135, 255, 0.38);
+            border-radius: 16px;
+            transition: 0.3s ease;
+        }
+
+        .upload-area:hover {
+            background: rgba(130, 104, 255, 0.075);
+            border-color: var(--purple);
+            transform: translateY(-2px);
+        }
+
+        .upload-icon {
+            width: 62px;
+            height: 62px;
+            margin: 0 auto 17px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(150, 111, 255, 0.2), rgba(70, 140, 255, 0.15));
+            color: #b49cff;
+        }
+
+        .upload-icon svg {
+            width: 29px;
+            height: 29px;
+        }
+
+        .upload-area h3 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .upload-area p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+
+        input[type="file"] {
+            display: block;
+            width: 100%;
+            max-width: 370px;
+            margin: auto;
+            color: #aebbd0;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        input[type="file"]::file-selector-button {
+            padding: 10px 15px;
+            margin-right: 12px;
+            border: 1px solid rgba(150, 120, 255, 0.3);
+            border-radius: 9px;
+            background: rgba(145, 108, 255, 0.15);
+            color: #c8baff;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        input[type="file"]::file-selector-button:hover {
+            background: rgba(145, 108, 255, 0.27);
+        }
+
+        .file-limit {
+            margin-top: 16px;
+            font-size: 11px;
+            color: #75839b;
+        }
+
+        /* Resolution */
+
+        .resolution-section {
+            margin-top: 30px;
+        }
+
+        .resolution-section label {
+            margin-bottom: 12px;
+        }
+
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 100%;
+            padding: 15px 45px 15px 16px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background-color: #111a2a;
+            color: #e6ecf7;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            outline: none;
+            cursor: pointer;
+            transition: 0.25s;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%239b8aff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+        }
+
+        select:focus {
+            border-color: var(--purple);
+            box-shadow: 0 0 0 3px rgba(145, 108, 255, 0.12);
+        }
+
+        select option {
+            background: #111a2a;
+            color: white;
+        }
+
+        .resolution-note {
+            margin-top: 10px;
+            color: #77849a;
+            font-size: 11px;
+        }
+
+        /* Convert button */
+
+        button {
+            width: 100%;
+            margin-top: 30px;
+            padding: 16px;
+            border: none;
+            border-radius: 11px;
+            background: linear-gradient(105deg, #8d68f5, #477ff5);
+            color: white;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(100, 94, 245, 0.23);
+            transition: all 0.3s ease;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(100, 94, 245, 0.38);
+            filter: brightness(1.12);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Status */
+
+        #status {
+            margin-top: 22px;
+            padding: 13px 16px;
+            border-radius: 10px;
+            background: rgba(100, 116, 139, 0.07);
+            border: 1px solid var(--border);
+            color: #b7c4d8;
+            text-align: center;
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        #status:empty {
+            display: none;
+        }
+
+        /* Converted result */
+
+        #result {
+            display: none;
+            margin-top: 28px;
+            padding: 22px;
+            border: 1px solid rgba(66, 214, 164, 0.22);
+            border-radius: 15px;
+            background: rgba(66, 214, 164, 0.045);
+            animation: appear 0.5s ease;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .success-icon {
+            width: 39px;
+            height: 39px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(66, 214, 164, 0.14);
+            color: var(--green);
+            font-size: 20px;
+        }
+
+        .result-heading h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+        }
+
+        .result-heading p {
+            font-size: 11px;
+            color: var(--green);
+            margin-top: 4px;
+        }
+
+        video {
+            display: block;
+            width: 100%;
+            max-height: 370px;
+            background: #05070c;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .download {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 17px;
+            padding: 14px;
+            border: 1px solid rgba(66, 214, 164, 0.28);
+            border-radius: 10px;
+            background: rgba(66, 214, 164, 0.11);
+            color: #62e6b8;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            transition: 0.25s;
+        }
+
+        .download:hover {
+            background: rgba(66, 214, 164, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Information cards */
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .feature {
+            padding: 19px 12px;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            background: rgba(255,255,255,0.025);
+            text-align: center;
+            transition: 0.25s;
+        }
+
+        .feature:hover {
+            background: rgba(255,255,255,0.055);
+            transform: translateY(-3px);
+        }
+
+        .feature-icon {
+            font-size: 21px;
+            margin-bottom: 9px;
+        }
+
+        .feature h4 {
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .feature p {
+            font-size: 10px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        /* Footer */
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            color: #66738a;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        footer span {
+            color: #a18aff;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 600px) {
+            body {
+                padding: 22px 14px 40px;
+            }
+
+            .navbar {
+                margin-bottom: 55px;
+            }
+
+            .brand-name {
+                font-size: 20px;
+            }
+
+            .container {
+                padding: 22px 17px;
+                border-radius: 17px;
+            }
+
+            .hero {
+                margin-bottom: 30px;
+            }
+
+            .hero h1 {
+                letter-spacing: -1.8px;
+            }
+
+            .hero p {
+                font-size: 13px;
+            }
+
+            .upload-area {
+                padding: 28px 12px;
+            }
+
+            .features {
+                gap: 8px;
+            }
+
+            .feature {
+                padding: 15px 6px;
+            }
+
+            .feature h4 {
+                font-size: 10px;
+            }
+
+            .feature p {
+                font-size: 9px;
+            }
+        }
+
+        @media (max-width: 370px) {
+            .nav-tag {
+                font-size: 10px;
+                padding: 7px 9px;
+            }
+
+            .brand-icon {
+                width: 36px;
+                height: 36px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <!-- Navbar -->
+
+    <nav class="navbar">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="white" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="5" width="18" height="14" rx="3"/>
+                    <path d="m10 9 5 3-5 3z" fill="white"/>
+                </svg>
+            </div>
+
+            <div class="brand-name">
+                Veloce<span>.</span>
+            </div>
+
+        </div>
+
+        <div class="nav-tag">
+            <span class="online-dot"></span>
+            Video Processing
+        </div>
+
+    </nav>
+
+
+    <!-- Hero -->
+
+    <header class="hero">
+
+        <div class="eyebrow">
+            ✦ Professional Video Processing
+        </div>
+
+        <h1>
+            Transform your videos.<br>
+            <span>Without limits.</span>
+        </h1>
+
+        <p>
+            Upload your video, choose your preferred resolution,
+            and let our transcoding engine handle the rest.
+            Simple, fast and reliable.
+        </p>
+
+    </header>
+
+
+    <!-- Main Dashboard -->
+
+    <main class="container">
+
+        <div class="section-heading">
+
+            <h2>Video Transcoder</h2>
+
+            <span class="step">01 / CONFIGURE</span>
+
+        </div>
+
+
+        <form id="uploadForm">
+
+            <!-- Video Upload -->
+
+            <label for="video">Upload your video</label>
+
+            <div class="upload-area">
+
+                <div class="upload-icon">
+
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round">
+
+                        <path d="M12 16V4"/>
+                        <path d="m7 9 5-5 5 5"/>
+                        <path d="M20 16.5v2A1.5 1.5 0 0 1 18.5 20h-13A1.5 1.5 0 0 1 4 18.5v-2"/>
+
+                    </svg>
+
+                </div>
+
+                <h3>Choose a video to get started</h3>
+
+                <p>
+                    Select an MP4 or WebM video from your device
+                </p>
+
+                <input
+                    type="file"
+                    id="video"
+                    accept="video/mp4,video/webm"
+                    required
+                >
+
+                <div class="file-limit">
+                    Maximum file size: 100 MB
+                </div>
+
+            </div>
+
+
+            <!-- Resolution -->
+
+            <div class="resolution-section">
+
+                <label for="resolution">
+                    Output Resolution
+                </label>
+
+                <select id="resolution" required>
+
+                    <option value="360">360p — Standard Definition</option>
+                    <option value="480">480p — Enhanced Definition</option>
+                    <option value="720">720p — HD</option>
+                    <option value="1080">1080p — Full HD</option>
+
+                </select>
+
+                <div class="resolution-note">
+                    Choose the resolution you want for your converted video.
+                </div>
+
+            </div>
+
+
+            <!-- Convert Button -->
+
+            <button type="submit" id="submitBtn">
+                ✦ &nbsp; Convert Video
+            </button>
+
+        </form>
+
+
+        <!-- Status -->
+
+        <div id="status" role="status" aria-live="polite"></div>
+
+
+        <!-- Conversion Result -->
+
+        <div id="result">
+
+            <div class="result-heading">
+
+                <div class="success-icon">
+                    ✓
+                </div>
+
+                <div>
+                    <h3>Conversion Complete!</h3>
+                    <p>Your video is ready to watch and download.</p>
+                </div>
+
+            </div>
+
+            <video id="outputVideo" controls></video>
+
+            <a id="downloadLink" class="download"
+               target="_blank" rel="noopener noreferrer">
+
+                ↓ &nbsp; Download Converted Video
+
+            </a>
+
+        </div>
+
+    </main>
+
+
+    <!-- Features -->
+
+    <section class="features">
+
+        <div class="feature">
+
+            <div class="feature-icon">⚡</div>
+
+            <h4>Fast Processing</h4>
+
+            <p>Efficient video transcoding</p>
+
+        </div>
+
+        <div class="feature">
+
+            <div class="feature-icon">☁️</div>
+
+            <h4>Cloud Storage</h4>
+
+            <p>Powered by Amazon S3</p>
+
+        </div>
+
+        <div class="feature">
+
+            <div class="feature-icon">🔒</div>
+
+            <h4>Secure Transfer</h4>
+
+            <p>Secure video delivery</p>
+
+        </div>
+
+    </section>
+
+
+    <!-- Footer -->
+
+    <footer>
+
+        Built for seamless video conversion.<br>
+
+        Powered by <span>FastAPI</span> & <span>Amazon S3</span>.
+
+    </footer>
+
+</div>
+
+
+<!-- EXISTING BACKEND INTEGRATION -->
+
+<script>
+
+    const form = document.getElementById("uploadForm");
+    const status = document.getElementById("status");
+    const result = document.getElementById("result");
+    const submitBtn = document.getElementById("submitBtn");
+
+    form.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const video = document.getElementById("video").files[0];
+        const resolution = document.getElementById("resolution").value;
+
+        if (!video) {
+            status.textContent = "Please select a video.";
+            return;
+        }
+
+        if (video.size > 100 * 1024 * 1024) {
+            status.textContent = "Video must be smaller than 100 MB.";
+            return;
+        }
+
+        const formData = new FormData();
+
+        formData.append("video", video);
+        formData.append("resolution", resolution);
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Converting...";
+        status.textContent = "Uploading and converting video...";
+        result.style.display = "none";
+
+        try {
+
+            const response = await fetch("/upload_video", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Conversion failed");
+            }
+
+            document.getElementById("outputVideo").src =
+                data.download_url;
+
+            document.getElementById("downloadLink").href =
+                data.download_url;
+
+            result.style.display = "block";
+
+            status.textContent = "Video converted successfully!";
+
+        } catch (error) {
+
+            status.textContent = "Error: " + error.message;
+
+        } finally {
+
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Convert Video";
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
